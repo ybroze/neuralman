@@ -2,6 +2,8 @@
 name = "neuralman"
 version = "0.1.0"
 description = "Generate Mega Man-style NES music as real NSF files, played through blargg's emulator."
+license = "CC-BY-4.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = ["numpy>=2.0", "torch>=2.4"]
 

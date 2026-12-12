@@ -263,3 +263,22 @@ model's fault and not the chip's.
 
 - **No composer conditioning.** NES-MDB ships composer metadata; tagging by
   Matsumae vs. Tateishi rather than by cartridge might steer better.
+
+# License
+
+Copyright 2026 Yuri Broze. Licensed under [Creative Commons Attribution 4.0
+International](LICENSE) (`CC-BY-4.0`): use it, change it, build on it,
+commercially or not, so long as you credit the source.
+
+**Scope.** That covers the code, the prose and the measurements in this
+repository. It does *not* cover `research/`, which holds other people's work
+under its own terms — Schenker's texts are public domain, Kirlin's analysis
+data is CC-BY with its own attribution; see
+[research/Sources.md](research/Sources.md). It also does not cover the NES-MDB
+corpus or the ROM set, neither of which is distributed here.
+
+Creative Commons [does not recommend](https://creativecommons.org/faq/#can-i-apply-a-creative-commons-license-to-software)
+CC licences for software, since they carry no patent grant and say nothing
+about source versus binary distribution. That is a considered choice here, not
+an oversight: this is a research repository whose most reusable part is what it
+measured.
