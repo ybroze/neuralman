@@ -1,0 +1,75 @@
+# my stuff
+
+# repeated notes that are coalesced in the book analysis
+# top voice
+rep 2g5-1 2g5-2 2g5-3
+rep 3g5-1 3g5-2 3g5-3
+rep 4b4 b4
+rep 4c5 c5
+rep 6f5 f5
+rep 6e5 e5
+rep 7d5 d5
+rep 7c5 c5
+rep 8d5 d5
+rep 8b4 b4
+# bass voice
+rep 2c4 3c4
+rep 4d4 d4
+rep 4c4 c4
+rep 4g3 g3 g3 g3 5g3
+rep 8f3 f3
+rep 8g3 g3
+
+# notes not represented in the analysis that I can reasonably assume prolongations for
+# upper voice
+
+# bass voice
+
+
+# straight from the book: normal prolongations
+# upper voice
+#1c5 (1e5) 2g5
+2g5 (c6)
+(2c6) 3g5
+3g5 (3e5)
+3e5 (c5)
+4b4 (c5) 5d5
+5g4 (d5) 6f5
+(5d5) 6f5
+6f5 (g5)
+6e5 (6f5-3)
+7d5 (e5)
+6e5 (7d5) 7c5
+8d5 (b4)
+# lower voice
+4d4 (4c4) 5b3
+4g3 (6b3)
+6c4 (7e4)
+(7f4) 7e4
+(8f3) g3
+
+# book's urlinie 5->1
+urlinie 2g5 3g5 6f5 6e5 8d5 9c5
+
+# book's bassbrechung
+bassbrech 2c4 4g3 6c4 8g3 9c4
+
+# book's verticalization of ursatz
+vert 4g3 6f5
+vert 8d5 8g3
+
+#book initial arpeggiation
+initarp  1c5-1  1e5-1  2g5-1 
+
+vex 4b4 5b3 / 4d4 5d5
+
+c 1c5-1 I
+c 4b4-1 V-7
+c 6b3-1 V-65
+c 6c4-1 I
+c 7e4-1 I-6
+c 8f3-1 II-6
+c 8g3-1 V
+c 9c4-1 I
+
+ 3e5-1 ( 3c5-1  4b4-1  4c5-1 ) 5d5-1 

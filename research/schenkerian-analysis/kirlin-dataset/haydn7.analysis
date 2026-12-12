@@ -1,0 +1,36 @@
+c 1bb4-1 I
+c 3a3-1 V
+c 3d4-1 I-6
+c 4a3-1 V
+c 4d4-1 I-6
+c 5a3-1 V
+c 5bb3-1 VI-6
+c 6e3-1 V-6/V
+c 7a3-1 V
+c 7g3-1 VI
+c 8eb3-1 II
+c 8f3-1 cad64
+c 8f3-2 V
+c 9bb3-1 I
+
+rep  2bb3-1  2bb3-2 
+rep  1bb4-1  2bb4-1 
+urlinie  2f5-1  3f5-1  4f5-1  5f5-1  7eb5-1  7d5-1  8c5-1  9bb4-1 
+bassbrech  2bb3-1  8f3-1  9bb3-1 
+rep  8f3-1  8f3-2 
+
+initarp  1bb4-1  2d5-1  2f5-1 
+
+( 3a5-1)  3bb5-1 
+( 4a5-1 ) 4bb5-1 
+ 5f5-1 ( 5g5-1 )
+ 5f5-1 ( 5f#5-1 ) 5g5-1 
+ 3f5-1 ( 3bb5-1 ) 4f5-1 
+ 4f5-1 ( 4bb5-1 ) 5f5-1 
+rep  6c5-1  7c5-1 
+( 6c5-1 ) 7eb5-1 
+ 8c5-1 ( 8bb4-1 ) 8a4-1 
+
+ 2bb3-1 ( 3a3-1 )
+ 2bb3-1 ( 3d4-1 )
+ (8eb3-1 ) 8f3-1 

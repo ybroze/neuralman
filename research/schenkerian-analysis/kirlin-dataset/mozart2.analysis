@@ -1,0 +1,94 @@
+# my stuff
+
+# repeated notes that are coalesced in the book analysis
+rep 1bb4-1 bb4
+rep 5bb4-1 bb4
+rep 6a4-1 a4
+
+# notes not represented in the analysis that I can reasonably assume prolongations for
+1f5 (d5) bb4-1
+(3c5)  bb4 
+(3d5) c5
+(3eb5) d5
+(3f5) eb5
+4d5 (eb5) d5
+#4c5 (d5 eb5 e5) 5f5  
+5f5 (eb5 d5 c5) bb4
+
+# urlinie 5->2 and 5->1
+
+urlinie 1f5 2eb5 3d5-2 4c5
+urlinie 5f5 6eb5 7d5 7c5 8bb4
+
+# book stuff
+
+1f5 (bb4-1)
+2eb5 (g5)
+2eb5 (a4)
+3bb4 (c5) d5
+3d5-2 (eb5)
+(4d5-2) c5
+5f5 (bb4)
+6eb5 (g5)
+6eb5 (a4)
+vert 7bb4 7d5
+7c5 (bb4) a4
+
+# lower voice
+
+1bb3 (d4)
+(1g4) 2c4
+2c4 (eb4)
+2c4 (eb4) f4
+2f4 (eb4) 3d4
+3d4 (a3) bb3
+(3a3) bb3
+(3eb3) 4f3
+
+5bb3 (d4)
+(5g4) 6c4
+6c4 (eb4)
+6c4 (eb4) f4
+6f4 (eb4) 7d4
+(7eb3) f3
+( 7bb4-1)  7d5-1 
+
+ 5f5-1 ( 5eb5-1 )  5d5-1 
+ 5d5-1 ( 5c5-1 ) 5bb4-1 
+
+# bass line stemmed notes (bassbrechung)
+bassbrech 1bb3 2f4 3bb3 4f3
+bassbrech 5bb3 6f4 7d4 7f3 8bb3
+bassbrech 5bb3 7f3 8bb3
+
+# ursatz verticalities
+
+vert 2eb5 2f4
+vert 4c5 4f3
+vert 6eb5 6f4
+vert 7c5 7f3
+
+vex 3bb4 3bb3 / 3d3 3d5-2
+
+interrupt  4c5-1  5f5-1 
+
+c 1f5-1 I
+c 1g4-1 VI
+c 2c4-1 II
+c 2f4-1 V-7
+c 3d4-1 I-6
+c 3a3-1 V-6
+c 3bb3-1 I
+c 3eb3-1 II-6
+c 4f3-1 cad64
+c 4f3-2 V
+
+c 5f5-1 I
+c 5g4-1 VI
+c 6c4-1 II
+c 6f4-1 V-7
+c 7d4-1 I-6
+c 7eb3-1 II-6
+c 7f3-1 cad64
+c 7a4-1 V
+c 8bb3-1 I

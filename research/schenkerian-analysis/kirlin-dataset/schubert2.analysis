@@ -1,0 +1,97 @@
+# my stuff
+
+# repeated notes that are coalesced in the book analysis
+# top voice
+rep 1bb4 bb4 bb4
+rep 4ab4 ab4
+rep 5bb4 bb4 bb4
+# bass voice
+rep 1gb2 gb2 gb2
+rep 2eb2 eb2
+rep 3db2 db2
+rep 5gb2 gb2 gb2
+rep 6eb2 eb2
+rep 8gb2 gb2
+
+# notes not represented in the analysis that I can reasonably assume prolongations for
+# upper voice
+(3gb4) f4
+3f4 (3eb4-3) db4
+3f4 (db4)
+#4ab4 (a4) 5bb4
+(7gb4) f4
+7f4 (eb4) f4
+#7f4 (f4)
+# bass voice
+
+# straight from the book: normal prolongations
+# upper voice
+#1bb4 (2bb4)
+2bb4 (2gb4-3)
+3ab4 (f4)
+4gb4 (bb4)
+ 2bb4-1  (3ab4) 4gb4
+#5bb4 (6bb4)
+6bb4 (6gb4-3)
+6gb4-3 (f4) 7eb4
+(7eb4) ab4
+7ab4 (f4)
+(8ab4) gb4
+
+
+# lower voice
+1gb2 (2eb2)
+(3cb2) 3db2
+3db2 (cb3) 4bb2      // changed first note from db3 to db2 to avoid notes at the same onset
+#3db3 (cb3) 4bb2
+4bb2 (4gb2)
+1gb2 (3db2) 4bb2
+5gb2 (6eb2)
+(6eb2) 7cb2
+(6bb1) 7cb2  //TODO: fix this
+7cb2 (ab1)
+(7cb2) db2
+
+#middle voice
+4c4 (c4)
+4db4-2 (db4)
+(4c4) db4
+
+# 3-progression
+#linprog 1bb4  2bb4-1 3ab4 4gb4
+
+# book's urlinie 3->2 and 3->1
+urlinie 1bb4  2bb4-1   4ab4
+urlinie 5bb4  6bb4-1 7ab4 8gb4
+
+# book's bassbrechung
+bassbrech 1gb2 4db2
+bassbrech 5gb2 7db2 8gb2
+
+# book's verticalization of ursatz (and other verts)
+vert 3ab4 3db2
+vert 6eb2 6gb4-3
+vert 7ab4 7db2
+vert 8gb4 8gb2
+
+vex 4gb4 4gb2 / 4bb2 4bb4
+
+lip 5bb4 5gb2 | 6gb4-3 6eb2 | 7eb4-1 7cb2 | 7f4-1 7db2
+
+
+
+c 1gb2-1 I
+c 2eb2-1 VI
+c 3cb2-1 II-6
+c 3db2-1 V
+c 4bb2-1 I-6
+c 4gb2-1 I
+c 4db2-1 V
+
+c 5gb2-1 I
+c 6eb2-1 VI
+c 7cb2-1 IV
+c 7ab1-1 II
+c 7db2-1 V
+c 8gb2-1 I
+interrupt  4ab4-1  5bb4-1 

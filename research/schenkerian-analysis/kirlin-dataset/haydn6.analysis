@@ -1,0 +1,17 @@
+rep  3f5-1  3f5-2  3f5-3  4f5-1 
+rep  4f3-1  4f3-2  4f3-3 
+rep  4eb5-1  4eb5-2 
+
+initasc  1d5-1  2d5-1  2eb5-1  3f5-1 
+urlinie  3f5-1  4eb5-1  4eb5-3  5d5-1 
+bassbrech  2bb3-1  4f3-1  5bb3-1 
+
+c 1d5-1 I
+c 4f3-1 V
+c 5bb3-1 I
+
+  4eb5-1 ( 4d5-1 ) 4eb5-3 
+ 4eb5-3 ( 4c5-1 )
+ 1d5-1 ( 1bb4-1  2f4-1  2bb4-1 ) 2d5-1 
+ 2d5-1 ( 2bb4-2 )
+ 2eb5-1 ( 2c5-1 )

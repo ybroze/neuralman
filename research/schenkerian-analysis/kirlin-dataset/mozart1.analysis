@@ -1,0 +1,102 @@
+# my stuff
+
+# repeated notes that are coalesced in the book analysis
+# top voice
+rep 1e5 e5
+rep 2d5 d5
+rep 3a4 a4
+rep 3b4 b4
+rep 5e5 e5
+rep 6d5 d5
+# bass voice
+rep 1c#4 c#4
+rep 2b3 b3
+rep 3f#3 f#3
+rep 3g#3 g#3
+rep 5c#4 c#4
+rep 6b3 b3
+rep 8e3 e2 // bass drop at cadential 6-4
+# middle voice
+rep 1e4 1e4-2 1e4-3 1e4-4
+rep 2e4 2e4-2 2e4-3 2e4-4
+rep 3e4 3e4-2 3e4-3 3e4-4
+rep 5e4 5e4-2 5e4-3 5e4-4
+rep 6e4 6e4-2 6e4-3 6e4-4
+rep 7e4 7e4-2 7e4-3
+
+# notes not represented in the analysis that I can reasonably assume prolongations for
+# upper voice
+1c#5 (d5) c#5
+2b4 (c#5) b4
+(4e5) d5
+5c#5 (d5) c#5
+6b4 (c#5) b4
+(8c#5) b4  // cad 6-4
+# bass voice
+1a3 (b3) a3
+2g#3 (a3) g#3
+5a3 (b3) a3
+6g#3 (a3) g#3
+ 4d5-1 ( 4c#5-2 ) 4b4-2 
+ 7d5-1 ( 8c#5-1 ) 8b4-1 
+
+# straight from the book: normal prolongations
+# upper voice
+( 1c#5-1 1c#5-2 ) 1e5-1
+( 2b4-2 ) d5
+(3a4 b4) 4c#5
+4c#5 (d5)
+( 5c#5-1 ) 5e5-1
+( 6b4-2 ) d5
+(7a4 b4) c#5
+7c#5 (d5)
+# lower voice
+1a3 (c#4)
+2g#3 (b3)
+(3f#3 g#3) 4a3
+2g#3 (b3 3f#3 g#3) 4a3 // longer slur in bass voice
+(4d3) e3
+5a3 (c#4)
+6g#3 (b3)
+(7f#3 7g#3) 7a3
+6g#3 (b3 7f#3 7g#3) 7a3 // longer slur
+(7d3) 8e3
+# linear patterns
+lip 3a4 3f#3 | 3b4 3g#3 | 4c#5 4a3
+lip 7a4 7f#3 | 7b4 7g#3 | 7c#5 7a3
+
+# book's urlinie 5->2 and 5->1
+urlinie 1e5-1 2d5-1 4c#5-1 4b4-2
+urlinie 5e5-1 6d5-1 7c#5-1 8b4-1 8a4-2
+
+# book's bassbrechung
+bassbrech 1a3 2g#3 4a3 4e3
+bassbrech 5a3 6g#3 7a3 8e3 8a2
+
+# book's verticalization of ursatz
+vert 1a3 1e5-1
+vert 2g#3 2d5-1
+vert 5a3 5e5-1
+vert 6g#3 6d5-1
+
+interrupt  4b4-2  5e5-1 
+
+#chords
+
+c 1a3-1 I
+c 2g#3-1 V-65
+c 3f#3-1 VI-7
+c 3g#3-1 V-6
+c 4a3-1 I
+c 4d3-1 II-6
+c 4c#5-2 cad64
+c 4b4-2 V
+c 5a3-1 I
+c 6g#3-1 V-65
+c 7f#3-1 VI-7
+c 7g#3-1 V-6
+c 7a3-1 I
+c 7d3-1 II-6
+c 8e3-1 cad64
+c 8b4-1 V-7
+c 8a2-1 I

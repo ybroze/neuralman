@@ -1,0 +1,43 @@
+rep  1e5-1  1e5-2 
+rep  2b4-1  2b4-2 
+rep  4b4-1  4b4-2 
+rep  2e3-1  2e3-2 
+rep  4e3-1  4e3-2 
+
+ 1c#5-1 ( 1d5-1 ) 1e5-1 
+ 2d5-1 ( 2c#5-1 ) 2b4-1 
+ 3c#5-1 ( 3d5-1 ) 3e5-1 
+ 3c#5-1 ( 3d5-1  3e5-1 ) 3c#5-2 
+( 1c#5-1 ) 1e5-1 
+ 2d5-1  (2b4-1 )
+
+urlinie  1e5-1  2d5-1  3c#5-1  3c#5-2  4b4-1  4a4-2 
+
+ 1a3-1 ( 1c#3-1 )
+ 1a3-1 ( 1f#3-1 ) 1c#3-1 
+ 2b2-1 ( 2c#3-1  2d3-1 ) 2e3-1 
+( 2b2-1 ) 2e3-1 
+ 3a3-1 ( 3g#3-1 ) 3f#3-1 
+( 3g#3-2 ) 3a3-2 
+ 3a3-1 ( 3g#3-2 ) 3a3-2 
+ 1c#3-1 ( 1f#3-2 )
+
+bassbrech  1a3-1  2e3-1  3a3-1  4e3-1  4a2-1 
+
+c 1a3-1 I
+c 1f#3-1 IV-6
+
+#c 1c#3-1 III
+#replacing chord above with I6 instead of III because that's its func
+c 1c#3-1 I-6
+
+c 1f#3-2 VI-7
+c 2b2-1 VII-6
+c 2c#3-1 I-6
+c 2e3-1 V
+c 3a3-1 I
+c 3f#3-1 IV
+c 3g#3-2 V-6
+c 3a3-2 I
+c 4e3-1 V-7
+c 4a2-1 I

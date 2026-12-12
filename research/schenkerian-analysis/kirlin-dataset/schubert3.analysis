@@ -1,0 +1,44 @@
+rep  2ab4-1  2ab4-2 
+rep  6c5-1  6c5-2 
+rep  3bb4-1  4bb4-1 
+
+( 1eb4-1 ) 2ab4-1 
+( 2bb4-1  3ab4-1 ) 3g4-1 
+( 3bb4-1 ) 4ab4-1 
+ 2ab4-1 ( 3g4-1  3bb4-1  )4ab4-1 
+
+initasc  2ab4-1  4ab4-1  4bb4-2  5c5-1 
+urlinie  5c5-1  6c5-1  9c5-1 
+
+ 5c5-1 ( 5eb4-2 ) 6c5-1 
+ 6db5-1 ( 7c5-1 )  7bb4-1 
+ 7c5-2 ( 8bb4-1 ) 8ab4-1 
+( 8eb5-1  8db5-1 )  9c5-1 
+( 6db5-1 )  7bb4-1 
+( 7c5-2 ) 8ab4-1 
+6c5-1 (  7bb4-1  8ab4-1  8eb5-1  8db5-1 ) 9c5-1 
+ 8eb5-1  (8db5-1 ) 9c5-1
+
+bassbrech  2ab2-1  5ab2-1  9ab2-1 
+
+( 1eb3-1 ) 2ab2-1  
+2ab2-1 ( 3bb2-1 ) 4c3-1 
+( 4g2-1 ) 5ab2-1 
+( 5eb3-2 ) 6ab2-1 
+( 7db3-1 ) 8c3-1 
+( 8g2-1 ) 9ab2-1 
+ 6ab2-1 (  7db3-1 )
+ 5ab2-1 ( 6ab2-1 ) 9ab2-1 
+ 
+c 1eb3-1 V
+c 2ab2-1 I
+c 3bb2-1 V-43
+c 4c3-1 I-6
+c 4g2-1 V-65
+c 5ab2-1 I
+c 5eb3-2 V
+c 6ab2-1 I
+c 7db3-1 V-42
+c 8c3-1 I-6
+c 8g2-1 V
+c 9ab2-1 I
