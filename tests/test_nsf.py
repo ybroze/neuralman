@@ -48,6 +48,9 @@ def replay(stream):
     """
     states, registers, pos = [], {}, 0
     while stream[pos] != nsf.END_OF_STREAM:
+        if stream[pos] == nsf.BANK_BREAK:
+            pos += nsf.BANK_SIZE - pos % nsf.BANK_SIZE  # on to the next bank
+            continue
         count = stream[pos]
         pos += 1
         for _ in range(count):
@@ -96,6 +99,39 @@ class TestPack:
 
     def test_stream_ends_with_the_terminator(self):
         assert nsf.pack([[], []])[-1] == nsf.END_OF_STREAM
+
+
+class TestBanks:
+    """A record the cursor cannot read whole is a record the chip never hears."""
+
+    def test_no_record_straddles_a_bank_boundary(self):
+        rng = np.random.default_rng(1)
+        ticks = [[(0x02, int(v)), (0x03, 0x08)] for v in rng.integers(0, 256, 6000)]
+        stream = nsf.pack(ticks)
+        assert stream.count(nsf.BANK_BREAK) >= 3, "this stream should span banks"
+        pos = 0
+        while stream[pos] != nsf.END_OF_STREAM:
+            if stream[pos] == nsf.BANK_BREAK:
+                pos += nsf.BANK_SIZE - pos % nsf.BANK_SIZE
+                continue
+            size = 1 + 2 * stream[pos]
+            assert pos % nsf.BANK_SIZE + size <= nsf.BANK_SIZE, f"record at {pos} straddles"
+            pos += size
+
+    def test_the_stream_survives_a_round_trip_across_banks(self):
+        rng = np.random.default_rng(2)
+        ticks = [[(0x02, int(v))] for v in rng.integers(0, 256, 6000)]
+        assert [s[0x02] for s in replay(nsf.pack(ticks))] == [w[0][1] for w in ticks]
+
+    def test_sound_continues_past_a_bank_boundary(self):
+        """The whole point, checked in the reference emulator rather than argued."""
+        ticks = [list(pulse(A4_PULSE_TIMER)) if i % 8 == 0 else [] for i in range(9000)]
+        audio = gme.render(nsf.build(ticks), 140.0)
+        early = audio[: 10 * gme.SAMPLE_RATE]
+        late = audio[130 * gme.SAMPLE_RATE :]
+        rms = lambda a: float(np.sqrt((a**2).mean()))
+        assert rms(early) > 0.01, "nothing sounded even in the first bank"
+        assert rms(late) > 0.5 * rms(early), f"died across banks: {rms(early)} -> {rms(late)}"
 
 
 class TestDedupe:
@@ -152,11 +188,24 @@ class TestFile:
         end = nsf.LOAD_ADDR + len(blob) - 128
         assert nsf.LOAD_ADDR <= init < play < end
 
-    def test_songs_too_long_for_32k_are_refused(self):
+    def test_a_song_too_long_for_32k_is_fine_now(self):
+        """What bankswitching is for: Silver Surfer needs 46 KB of stream."""
         rng = np.random.default_rng(0)
         ticks = [[(0x02, int(v))] for v in rng.integers(0, 256, 40000)]
-        with pytest.raises(ValueError, match="bankswitching"):
-            nsf.build(ticks)
+        blob = nsf.build(ticks)
+        assert len(blob) > 0x10000 - nsf.LOAD_ADDR
+        assert gme.identify(blob) == "NSF"
+
+    def test_more_banks_than_a_bank_number_can_reach_are_refused(self, monkeypatch):
+        monkeypatch.setattr(nsf, "MAX_STREAM_BANKS", 2)
+        with pytest.raises(ValueError, match="bank number"):
+            nsf.build([[] for _ in range(4 * nsf.BANK_SIZE)])
+
+    def test_the_header_asks_for_bankswitching(self):
+        blob = nsf.build(held(pulse(A4_PULSE_TIMER), 24))
+        banks = blob[0x70:0x78]
+        assert any(banks), "an all-zero bank map means no bankswitching"
+        assert banks[1] == nsf.FIRST_STREAM_BANK, "the stream must page in at $9000"
 
     def test_writes_to_disk(self, tmp_path):
         path = nsf.write(tmp_path / "a.nsf", nsf.build(held(pulse(A4_PULSE_TIMER), 24)))

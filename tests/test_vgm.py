@@ -162,7 +162,7 @@ class TestRealCorpus:
 
     def test_round_trips_into_a_playable_nsf(self, wily):
         blob = nsf.build(nsf.dedupe(vgm.ticks(wily)), rate=vgm.NTSC_FRAME_RATE)
-        assert len(blob) < nsf.PRG_LIMIT + 128
+        assert len(blob) <= 128 + nsf.BANK_SIZE * (1 + nsf.MAX_STREAM_BANKS)
         if not __import__("neuralman.gme", fromlist=["x"]).available():
             pytest.skip("libgme not installed")
         from neuralman import gme

@@ -18,8 +18,14 @@ from __future__ import annotations
 from pathlib import Path
 
 LOAD_ADDR = 0x8000
-PRG_LIMIT = 0x10000 - LOAD_ADDR  # 32 KB, before bankswitching is needed
+BANK_SIZE = 0x1000  # NSF pages PRG in 4 KB banks
+STREAM_WINDOW = 0x9000  # the window the register stream is paged through
+BANK_SELECT = 0x5FF9  # writing a bank number here maps it at STREAM_WINDOW
+FIRST_STREAM_BANK = 1  # bank 0 holds the driver
+MAX_STREAM_BANKS = 0xFF  # a bank number is one byte
 END_OF_STREAM = 0xFF
+BANK_BREAK = 0xFE  # close this bank and page in the next, costing no frame
+MAX_WRITES_PER_TICK = BANK_BREAK - 1
 NTSC_FRAME_RATE = 60.0  # what NES sound drivers are written against
 
 # $4003/$4007/$400B/$400F: writing one restarts its channel's note, so these
@@ -27,28 +33,35 @@ NTSC_FRAME_RATE = 60.0  # what NES sound drivers are written against
 LENGTH_REGISTERS = frozenset({0x03, 0x07, 0x0B, 0x0F})
 
 
-def _driver(play_offset: int, stream_addr: int) -> tuple[bytes, bytes]:
+def _driver(play_offset: int) -> tuple[bytes, bytes]:
     """Hand-assembled init and play routines.
 
-    init:  point the zero-page cursor at the stream.
+    init:  map the first stream bank and point the cursor at the window.
     play:  read one tick -- a count byte then that many (register, value)
            pairs -- write each to $4000+register, advance the cursor.
 
-    Zero page $00/$01 hold the cursor; $02 holds the pairs remaining. Nothing
-    else is set up: an NSF player clears $4000-$4013 and sets $4015 and $4017
-    before calling init, and after that the log's own writes are authoritative.
+    A count of BANK_BREAK pages in the next bank and re-reads immediately, so a
+    bank boundary costs no frame; END_OF_STREAM silences the chip. Zero page
+    $00/$01 hold the cursor, $02 the pairs left in this tick, $03 the bank.
+    Nothing else is set up: an NSF player clears $4000-$4013 and sets $4015 and
+    $4017 before calling init, and after that the log's writes are
+    authoritative.
     """
     init = bytes(
         [
-            0xA9, stream_addr & 0xFF,         # lda #<stream
-            0x85, 0x00,                       # sta $00
-            0xA9, (stream_addr >> 8) & 0xFF,  # lda #>stream
-            0x85, 0x01,                       # sta $01
-            0x60,                             # rts
+            0xA9, FIRST_STREAM_BANK,                       # lda #first bank
+            0x85, 0x03,                                    # sta $03
+            0x8D, BANK_SELECT & 0xFF, BANK_SELECT >> 8,    # sta $5FF9
+            0xA9, STREAM_WINDOW & 0xFF,                    # lda #<window
+            0x85, 0x00,                                    # sta $00
+            0xA9, STREAM_WINDOW >> 8,                      # lda #>window
+            0x85, 0x01,                                    # sta $01
+            0x60,                                          # rts
         ]
     )
 
     head = bytes([0xA0, 0x00, 0xB1, 0x00, 0xC9, END_OF_STREAM])  # ldy #0; lda ($00),y; cmp
+    check = bytes([0xC9, BANK_BREAK])  # cmp #$FE
     enter = bytes([0x85, 0x02, 0xC8])  # sta $02 ; iny
     test = bytes([0xA5, 0x02])  # lda $02
     pair = bytes(
@@ -75,26 +88,47 @@ def _driver(play_offset: int, stream_addr: int) -> tuple[bytes, bytes]:
         ]
     )
     halt = bytes([0xA9, 0x00, 0x8D, 0x15, 0x40, 0x60])  # lda #0; sta $4015; rts
+    nextbank = bytes(
+        [
+            0xE6, 0x03,                                    # inc $03
+            0xA5, 0x03,                                    # lda $03
+            0x8D, BANK_SELECT & 0xFF, BANK_SELECT >> 8,    # sta $5FF9
+            0xA9, STREAM_WINDOW & 0xFF,                    # lda #<window
+            0x85, 0x00,                                    # sta $00
+            0xA9, STREAM_WINDOW >> 8,                      # lda #>window
+            0x85, 0x01,                                    # sta $01
+        ]
+    )
 
-    # Resolve the two branches and the one jump now that the segments are sized.
+    # Lay the segments out, then resolve the branches and jumps against it.
     play = LOAD_ADDR + play_offset
-    nextpair = play + len(head) + 2 + len(enter)
-    after_test = nextpair + len(test) + 2
-    advance_at = after_test + len(pair) + 3
-    halt_at = advance_at + len(advance)
+    at_halt_branch = play + len(head)
+    at_check = at_halt_branch + 2
+    at_bank_branch = at_check + len(check)
+    at_enter = at_bank_branch + 2
+    at_test = at_enter + len(enter)
+    at_adv_branch = at_test + len(test)
+    at_pair = at_adv_branch + 2
+    at_advance = at_pair + len(pair) + 3
+    at_halt = at_advance + len(advance)
+    at_bank = at_halt + len(halt)
 
     code = (
         head
-        + bytes([0xF0, halt_at - (play + len(head) + 2)])  # beq halt
+        + bytes([0xF0, at_halt - at_check])      # beq halt
+        + check
+        + bytes([0xF0, at_bank - at_enter])      # beq nextbank
         + enter
         + test
-        + bytes([0xF0, advance_at - after_test])  # beq advance
+        + bytes([0xF0, at_advance - at_pair])    # beq advance
         + pair
-        + bytes([0x4C, nextpair & 0xFF, nextpair >> 8])  # jmp nextpair
+        + bytes([0x4C, at_test & 0xFF, at_test >> 8])  # jmp test
         + advance
         + halt
+        + nextbank
+        + bytes([0x4C, play & 0xFF, play >> 8])  # jmp play -- re-read in the new bank
     )
-    assert advance_at == play + len(code) - len(advance) - len(halt), "label arithmetic"
+    assert play + len(code) == at_bank + len(nextbank) + 3, "label arithmetic"
     return init, code
 
 
@@ -128,16 +162,26 @@ def pack(ticks) -> bytes:
 
     Each tick is a count byte followed by that many (register, value) pairs, so
     a tick that changes nothing costs one byte. The stream ends with 0xFF.
+
+    No record straddles a bank boundary: the driver reads through a 4 KB window
+    and cannot see across one. When the next record will not fit, BANK_BREAK
+    closes the bank and the rest is padding the cursor never reaches. One byte
+    is always left free, so there is room for that break or the terminator.
     """
     out = bytearray()
     for writes in ticks:
-        if len(writes) > 0xFE:
+        if len(writes) > MAX_WRITES_PER_TICK:
             raise ValueError(f"{len(writes)} writes in one tick exceeds the count byte")
-        out.append(len(writes))
+        record = bytearray([len(writes)])
         for register, value in writes:
             if not 0x00 <= register <= 0x17:
                 raise ValueError(f"register ${0x4000 + register:04X} is outside the APU")
-            out += bytes((register, value & 0xFF))
+            record += bytes((register, value & 0xFF))
+        room = BANK_SIZE - len(out) % BANK_SIZE
+        if len(record) >= room:
+            out.append(BANK_BREAK)
+            out += bytes(room - 1)
+        out += record
     out.append(END_OF_STREAM)
     return bytes(out)
 
@@ -157,7 +201,9 @@ def _header(init_addr, play_addr, title, artist, frame_rate):
         + text(artist)
         + text("neuralman")
         + ticks.to_bytes(2, "little")  # NTSC tick period, microseconds
-        + bytes(8)  # no bankswitching
+        # Initial bank mapping: the driver at $8000, the stream's first bank at
+        # $9000. Any nonzero entry is what tells a player to bankswitch at all.
+        + bytes([0, FIRST_STREAM_BANK, 0, 0, 0, 0, 0, 0])
         + ticks.to_bytes(2, "little")  # PAL, unused
         + bytes([0x00, 0x00])  # NTSC only, no expansion chips
         + bytes(4)  # reserved
@@ -171,21 +217,23 @@ def build(ticks, rate=NTSC_FRAME_RATE, title="untitled", artist="neuralman") -> 
     for what the model generates.
     """
     stream = pack(ticks)
-    # Neither routine's length depends on where the stream sits, so one sizing
-    # pass is enough to work out the address the second pass needs.
-    sized_init, sized_play = _driver(0, 0)
-    play_offset = len(sized_init)
-    init, play = _driver(play_offset, LOAD_ADDR + play_offset + len(sized_play))
+    # The play routine's length does not depend on where it sits, so one sizing
+    # pass gives the offset the second pass needs.
+    sized_init, _ = _driver(0)
+    init, play = _driver(len(sized_init))
 
-    prg = init + play + stream
-    if len(prg) > PRG_LIMIT:
+    banks = -(-len(stream) // BANK_SIZE)
+    if banks > MAX_STREAM_BANKS:
         raise ValueError(
-            f"{len(ticks)} ticks need {len(prg)} bytes of PRG, over the "
-            f"{PRG_LIMIT}-byte limit; bankswitching is not implemented"
+            f"{len(ticks)} ticks need {banks} banks of {BANK_SIZE} bytes, past the "
+            f"{MAX_STREAM_BANKS} a one-byte bank number can reach"
         )
+    # Bank 0 is the driver alone; the stream starts on the next bank boundary
+    # so that paging it in lands the cursor exactly at the window.
+    prg = (init + play).ljust(BANK_SIZE, b"\0") + stream
     header = _header(
         init_addr=LOAD_ADDR,
-        play_addr=LOAD_ADDR + play_offset,
+        play_addr=LOAD_ADDR + len(init),
         title=title,
         artist=artist,
         frame_rate=rate,
