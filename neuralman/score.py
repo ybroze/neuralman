@@ -23,7 +23,10 @@ MELODIC = {0: ("pulse1", 16), 1: ("pulse2", 16), 2: ("triangle", 32)}
 NOISE = 3
 VOICES = ("pulse1", "pulse2", "triangle", "noise")
 
-GRID = 32  # thirty-second notes to the bar
+GRID = 32  # thirty-second notes to a bar of 4/4
+# Sixteenths to the bar, tried in this order. 4/4 is overwhelmingly the norm in
+# these games, so it wins whenever it fits; the rest are for the exceptions.
+METERS = (16, 12, 8, 24)
 
 
 @dataclass(frozen=True)
@@ -130,20 +133,40 @@ def notes_of(ticks) -> list[Note]:
     return sorted(out, key=lambda n: (n.start, VOICES.index(n.voice)))
 
 
-def frames_per_bar(loop_frames: float, low_bpm=90.0, high_bpm=180.0) -> int | None:
-    """Infer bar length from a loop, which is a whole number of bars.
+def meter_of(notes, loop_frames: float, low_bpm=90.0, high_bpm=200.0):
+    """Infer (sixteenth in frames, sixteenths per bar) for a looped piece.
 
-    A loop divides evenly into bars and a bar divides evenly into thirty-second
-    notes, so the bar is `GRID * n` frames for some integer n. Several n fit;
-    the one whose quarter-note tempo is musical wins.
+    Note onsets are spaced in whole sixteenths, so the commonest gap between
+    consecutive onsets is the sixteenth itself or a small multiple of it. The
+    candidate that explains the most gaps, divides the loop into whole bars and
+    implies a musical tempo wins -- and 4/4 is tried first, because it is the
+    norm and the alternatives would also "fit" a great deal of 4/4 music.
+
+    Loop length alone cannot settle this: a 1920-frame loop is twenty bars at
+    150 BPM, fifteen at 112 or twelve at 90, all exactly. The onsets break the
+    tie.
     """
-    best = None
-    for per_grid in range(1, 33):
-        bar = GRID * per_grid
-        bars = loop_frames / bar
-        if abs(bars - round(bars)) > 0.02 or round(bars) < 1:
-            continue
-        bpm = 60 * NTSC_FRAME_RATE / (bar / 4)
-        if low_bpm <= bpm <= high_bpm and (best is None or bpm < best[1]):
-            best = (bar, bpm)
-    return best[0] if best else None
+    gaps: dict[int, int] = {}
+    for voice in VOICES:
+        starts = sorted(n.start for n in notes if n.voice == voice)
+        for a, b in zip(starts, starts[1:]):
+            if 3 <= b - a <= 48:
+                gaps[b - a] = gaps.get(b - a, 0) + 1
+    if not gaps:
+        return None
+
+    for per_bar in METERS:
+        best = None
+        for candidate in sorted(gaps, key=gaps.get, reverse=True)[:6]:
+            for sixteenth in {candidate, candidate // 2, candidate * 2} - {0}:
+                bar = per_bar * sixteenth
+                if loop_frames and abs(loop_frames / bar - round(loop_frames / bar)) > 0.02:
+                    continue
+                if not low_bpm <= 60 * NTSC_FRAME_RATE / (4 * sixteenth) <= high_bpm:
+                    continue
+                fit = sum(n for gap, n in gaps.items() if gap % sixteenth == 0)
+                if best is None or fit > best[0]:
+                    best = (fit, sixteenth)
+        if best:
+            return best[1], per_bar
+    return None

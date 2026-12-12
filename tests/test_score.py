@@ -71,15 +71,31 @@ class TestNotes:
         assert [n.voice for n in notes] == ["pulse1", "triangle"]
 
 
-class TestBars:
-    def test_a_loop_resolves_to_a_bar_length(self):
-        assert score.frames_per_bar(1536) == 128  # twelve bars
+class TestMeter:
+    """A sixteenth note's length is what the onset gaps reveal; the loop length
+    alone cannot settle it, which is what made the first attempt wrong."""
 
-    def test_the_bar_divides_into_thirty_seconds(self):
-        assert score.frames_per_bar(1536) % score.GRID == 0
+    def _loop(self, sixteenth, bars=4, per_bar=16):
+        """A plain loop: one attack every sixteenth, all on pitch."""
+        frames = sixteenth * per_bar * bars
+        ticks = [[] for _ in range(frames)]
+        ticks[0] = [ENABLE]
+        for f in range(0, frames, sixteenth):
+            ticks[f] = ticks[f] + pulse1(A4_PULSE_TIMER)
+            ticks[min(f + 1, frames - 1)] = [(0x02, 0x00), (0x03, 0x00)]
+        return ticks, frames
 
-    def test_a_loop_with_no_musical_tempo_resolves_to_nothing(self):
-        assert score.frames_per_bar(7) is None
+    def test_the_sixteenth_is_recovered(self):
+        ticks, frames = self._loop(6)
+        got = score.meter_of(score.notes_of(ticks), frames)
+        assert got == (6, 16)
+
+    def test_four_four_wins_when_it_fits(self):
+        ticks, frames = self._loop(6, bars=8)
+        assert score.meter_of(score.notes_of(ticks), frames)[1] == 16
+
+    def test_a_loop_the_onsets_cannot_explain_resolves_to_nothing(self):
+        assert score.meter_of([], 1536) is None
 
     def test_the_frame_rate_is_the_real_one(self):
         assert score.NTSC_FRAME_RATE == pytest.approx(60.0985, abs=0.001)
