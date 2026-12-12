@@ -47,3 +47,37 @@ aws
 
 # Vim
 *.swp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Datasets, ROMs and generated audio (fetch and regenerate; do not commit).
+# The contents are ignored but the directories are kept, so a fresh clone has
+# somewhere to put them. Note the `dir/*` form: git cannot look inside an
+# ignored directory, so a plain `data/` would make `!data/.gitkeep` unreachable.
+data/*
+!data/.gitkeep
+out/*
+!out/.gitkeep
+models/*
+!models/.gitkeep
+tmp/
+roms/
+
+# Cartridge images, music rips, checkpoints and token caches are copyrighted,
+# large, or regenerable. Belt and braces: ignore them by extension too,
+# wherever they land, not only in the directories above.
+*.nes
+*.nsf
+*.nsfe
+*.vgm
+*.vgz
+*.ftm
+*.wav
+*.npz
+*.pt
+
+# macOS
+.DS_Store

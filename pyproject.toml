@@ -1,0 +1,22 @@
+[project]
+name = "neuralman"
+version = "0.1.0"
+description = "Generate Mega Man-style NES music as real NSF files, played through blargg's emulator."
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.0", "torch>=2.4"]
+
+[project.scripts]
+neuralman = "neuralman.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
