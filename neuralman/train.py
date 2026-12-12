@@ -179,9 +179,15 @@ def load_model(path, device=None):
     return model, Vocab(tuple(blob["vocab"]))
 
 
-def sample(
+def sample(model, vocab: Vocab, **kwargs):
+    """Generate one song and return it as per-tick register writes."""
+    return sample_batch(model, vocab, 1, **kwargs)[0]
+
+
+def sample_batch(
     model,
     vocab: Vocab,
+    count: int,
     game: str | None = None,
     max_tokens=2048,
     temperature=1.0,
@@ -190,13 +196,19 @@ def sample(
     seed=None,
     device=None,
 ):
-    """Generate one song and return it as per-tick register writes."""
+    """Generate `count` songs at once, as per-tick register writes.
+
+    There is no KV cache, so every step re-reads the whole context window.
+    Doing that once for `count` rows rather than `count` times over is the
+    entire reason this exists: the cost of a batch is the cost of its longest
+    song, not the sum of all of them.
+    """
     device = device or best_device()
     if seed is not None:
         torch.manual_seed(seed)
     prompt = [vocab.game_token(game)] if game else []
     prompt.append(vocab["<bos>"])
-    idx = torch.tensor([prompt], dtype=torch.long, device=device)
+    idx = torch.tensor([prompt] * count, dtype=torch.long, device=device)
     out = model.generate(
         idx,
         max_tokens,
@@ -205,4 +217,4 @@ def sample(
         top_p=top_p,
         stop=vocab["<eos>"],
     )
-    return decode(out[0].tolist()[len(prompt) :], vocab)
+    return [decode(row[len(prompt) :], vocab) for row in out.tolist()]

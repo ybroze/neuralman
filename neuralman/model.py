@@ -121,6 +121,7 @@ class NesGPT(nn.Module):
     def generate(self, idx, max_new_tokens, temperature=1.0, top_k=None, top_p=None, stop=None):
         """Sample a continuation, cropping context to the block size as it grows."""
         self.eval()
+        finished = torch.zeros(len(idx), dtype=torch.bool, device=idx.device)
         for _ in range(max_new_tokens):
             window = idx[:, -self.cfg.block_size :]
             logits, _ = self(window)
@@ -134,8 +135,12 @@ class NesGPT(nn.Module):
 
             nxt = torch.multinomial(F.softmax(logits, dim=-1), num_samples=1)
             idx = torch.cat((idx, nxt), dim=1)
-            if stop is not None and (nxt == stop).all():
-                break
+            if stop is not None:
+                # Rows finish at different steps, so the stop has to be
+                # remembered per row; `decode` truncates each one at its own.
+                finished |= nxt.squeeze(1) == stop
+                if finished.all():
+                    break
         return idx
 
 

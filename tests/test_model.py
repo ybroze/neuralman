@@ -11,7 +11,15 @@ import torch
 
 from neuralman import data, nsf
 from neuralman.model import Config, NesGPT, best_device
-from neuralman.train import Batches, Schedule, _lr_at, evaluate, sample, subset_tokens
+from neuralman.train import (
+    Batches,
+    Schedule,
+    _lr_at,
+    evaluate,
+    sample,
+    sample_batch,
+    subset_tokens,
+)
 
 
 @pytest.fixture
@@ -96,6 +104,21 @@ class TestGenerate:
         model = NesGPT(tiny).eval()
         start = torch.zeros((1, 1), dtype=torch.long)
         assert torch.equal(model.generate(start, 30, top_k=1), model.generate(start, 30, top_k=1))
+
+    def test_a_batch_runs_until_every_row_has_stopped(self):
+        """Rows reach the stop token on different steps, so the stop has to be
+        remembered per row: generation ends once each row has hit it, and not
+        when they happen to hit it together.
+
+        A four-symbol vocabulary makes the stop token likely enough that every
+        row finds it quickly, and sampling (not greedy) makes the rows diverge
+        in the first place.
+        """
+        torch.manual_seed(0)
+        model = NesGPT(Config(vocab_size=4, block_size=16, layers=1, heads=1, dim=8)).eval()
+        out = model.generate(torch.zeros((4, 1), dtype=torch.long), 200, stop=0)
+        assert all(0 in row[1:] for row in out.tolist()), "a row never reached the stop"
+        assert out.shape[1] < 201, "ran to max_tokens instead of stopping"
 
     def test_nucleus_sampling_keeps_output_in_vocabulary(self, tiny):
         model = NesGPT(tiny)
@@ -191,6 +214,15 @@ class TestTrainingActuallyLearns:
             loss.backward()
             optimizer.step()
         assert evaluate(model, batches, 5, 8) < start / 10
+
+    def test_batched_sampling_returns_one_song_per_row(self, vocab):
+        """A batch must come back as independent songs, not one shared stream."""
+        config = Config(vocab_size=vocab.size, block_size=64, layers=2, heads=2, dim=32)
+        model = NesGPT(config).to(best_device())
+        songs = sample_batch(model, vocab, 4, game="225_MegaMan2", max_tokens=80, seed=0)
+        assert len(songs) == 4
+        assert all(0 <= r <= 0x17 for song in songs for tick in song for r, _ in tick)
+        assert len({tuple(map(tuple, song)) for song in songs}) > 1, "rows are identical"
 
     def test_sampled_output_is_renderable_audio(self, vocab):
         """End to end: an untrained model still has to produce a playable file."""

@@ -121,30 +121,34 @@ def cmd_train(args):
 
 
 def cmd_sample(args):
-    from .train import load_model, sample
+    """Generate songs, `--batch` of them per forward pass."""
+    from .train import load_model, sample_batch
 
     model, vocab = load_model(args.checkpoint)
     name = args.game or "nes"
-    for n in range(args.count):
-        ticks = sample(
+    for first in range(0, args.count, args.batch):
+        songs = sample_batch(
             model,
             vocab,
+            min(args.batch, args.count - first),
             game=args.game,
             max_tokens=args.max_tokens,
             temperature=args.temperature,
             top_p=args.top_p,
-            seed=None if args.seed is None else args.seed + n,
+            seed=None if args.seed is None else args.seed + first,
         )
-        if not any(ticks):
-            print(f"{n:02d}: generated nothing (try a higher --max-tokens)", file=sys.stderr)
-            continue
-        stem = f"{name}_{n:02d}"
-        emit(
-            nsf.build(ticks, rate=args.rate, title=stem),
-            len(ticks) / args.rate,
-            stem,
-            args.stems,
-        )
+        for n, ticks in enumerate(songs, start=first):
+            stem = f"{name}_{n:02d}"
+            if not any(ticks):
+                print(f"{stem}: generated nothing (try a higher --max-tokens)", file=sys.stderr)
+                continue
+            try:
+                blob = nsf.build(ticks, rate=args.rate, title=stem)
+            except ValueError as exc:
+                # One unassemblable song must not cost us the other ninety-nine.
+                print(f"{stem}: {exc}", file=sys.stderr)
+                continue
+            emit(blob, len(ticks) / args.rate, stem, args.stems)
     return 0
 
 
@@ -200,6 +204,8 @@ def main(argv=None):
     sample_cmd.add_argument("checkpoint", type=Path)
     sample_cmd.add_argument("--game", help="conditioning tag, e.g. 225_MegaMan2")
     sample_cmd.add_argument("--count", type=int, default=5)
+    # Rows share each forward pass, so this trades memory for wall clock.
+    sample_cmd.add_argument("--batch", type=int, default=10, help="songs per forward pass")
     sample_cmd.add_argument("--max-tokens", type=int, default=6000)
     sample_cmd.add_argument("--rate", type=float, default=nsf.NTSC_FRAME_RATE)
     sample_cmd.add_argument("--temperature", type=float, default=1.0)
