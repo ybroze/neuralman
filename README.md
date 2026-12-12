@@ -4,6 +4,8 @@ Playing with neural networks to generate MegaMan music.
 Yet another work in progress that may or may not turn into something
 interesting.
 
+This is published publicly at [neuralman.net](https://neuralman.net).
+
 
 ## NES Audio Processing Unit (APU)
 
@@ -124,8 +126,11 @@ changes nothing costs one byte. `init` only points a zero-page cursor at the
 stream: an NSF player clears `$4000-$4013` and sets `$4015`/`$4017` before
 calling it, and after that the log's own writes are authoritative.
 
-At 60 Hz, Dr. Wily Stage 1 is 74 seconds and 26.7 KB — inside the 32 KB PRG
-budget, with no bankswitching.
+The stream is paged in 4 KB banks through a window at `$9000`, so length is no
+longer a constraint: a count byte of `0xFE` closes a bank and the driver pages
+in the next one without costing a frame. Silver Surfer's title theme needs
+49.7 KB and plays. The ceiling is now the one-byte bank number — 255 banks,
+about 45 minutes.
 
 `dedupe` drops writes that re-send a register's current value, which halves the
 stream and is what keeps a full-resolution 60 Hz log inside 32 KB.
@@ -246,16 +251,15 @@ model's fault and not the chip's.
 
 # What's not done
 
-- **No bankswitching**, so a log over roughly 6,000 ticks will not fit in 32 KB
-  of PRG. `nsf.build` raises rather than truncating.
+- **No DMC channel, by design.** Its samples live in cartridge ROM the logs do
+  not carry, and the instrument is deliberately four tracks: two pulses and a
+  triangle for three-part writing, noise for percussion. No samples.
 - **No expansion audio**, which is what confines the corpus to USA releases. FDS
   and VRC6 games are in NES-MDB and are excluded here; supporting them means
   NSF expansion flags and a wider register range.
 - **No Lakh MIDI pretraining.** LakhNES's main result is that pretraining on
   9,000 hours of generic MIDI and fine-tuning on NES beats training on NES
   alone. A 5 GB download and an ensemble-mapping pipeline.
-- **No DMC channel.** Its samples live in cartridge ROM the logs do not carry,
-  so its registers are dropped and its enable bit masked off. Mega Man's drums
-  are the noise channel here.
+
 - **No composer conditioning.** NES-MDB ships composer metadata; tagging by
   Matsumae vs. Tateishi rather than by cartridge might steer better.
